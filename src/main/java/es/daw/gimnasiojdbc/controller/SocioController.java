@@ -119,7 +119,7 @@ public class SocioController {
 
         try {
             socioService.asistir(codigo);
-            redirectAttributes.addFlashAttribute("mensaje", "Asistencia de " + asistente.getNombre() + " registrada. Le quedan " + asistente.getSesiones() + " sesiones");
+            redirectAttributes.addFlashAttribute("mensaje", "Asistencia de " + asistente.getNombre() + " registrada. Le quedan " + socioService.buscarPorCodigo(codigo).getSesiones() + " sesiones");
         }catch (SinSesionesException e){
             redirectAttributes.addFlashAttribute("error",e.getMessage());
         }
