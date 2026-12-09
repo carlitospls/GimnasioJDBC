@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Socios')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<div class="container">
+
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="titulo-seccion">🏋️ Socios</h2>
+        <a th:href="@{/socios/nuevo}" class="btn btn-success">
+            <i class="bi bi-plus-lg"></i> Añadir socio
+        </a>
+    </div>
+
+    <div th:replace="~{fragments/layout :: alertas}"></div>
+
+    <!-- Por GET: los filtros quedan en la URL y se conservan tras buscar -->
+    <form th:action="@{/socios}" th:object="${filtro}" method="get"
+          class="card card-body shadow-sm mb-3" novalidate>
+        <div class="row g-2 align-items-start">
+            <div class="col-md-4">
+                <label for="monitorId" class="form-label">Monitor</label>
+                <select th:field="*{monitorId}" class="form-select"
+                        th:classappend="${#fields.hasErrors('monitorId')} ? 'is-invalid'">
+                    <option value="">Todos los monitores</option>
+                    <option th:each="m : ${monitores}"
+                            th:value="${m.id}"
+                            th:text="${m.nombre}">Monitor</option>
+                </select>
+                <div class="invalid-feedback" th:errors="*{monitorId}">Error</div>
+            </div>
+            <div class="col-md-2">
+                <label for="anioDesde" class="form-label">Desde</label>
+                <input type="text" inputmode="numeric" th:field="*{anioDesde}" class="form-control"
+                       th:classappend="${#fields.hasErrors('anioDesde')} ? 'is-invalid'">
+                <div class="invalid-feedback" th:errors="*{anioDesde}">Error</div>
+            </div>
+            <div class="col-md-2">
+                <label for="anioHasta" class="form-label">Hasta</label>
+                <input type="text" inputmode="numeric" th:field="*{anioHasta}" class="form-control"
+                       th:classappend="${#fields.hasErrors('anioHasta')} ? 'is-invalid'">
+                <div class="invalid-feedback" th:errors="*{anioHasta}">Error</div>
+            </div>
+            <div class="col-md-4 d-flex gap-2 text-nowrap" style="padding-top: 2rem;">
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-funnel"></i> Filtrar
+                </button>
+                <a th:href="@{/socios}" class="btn btn-outline-secondary">Limpiar</a>
+            </div>
+        </div>
+        <div th:fragment="camposFiltro" class="row g-2 align-items-start mt-1">
+            <div class="col-md-4">
+                <label for="nombre" class="form-label">Nombre</label>
+                <input type="text" th:field="*{nombre}" class="form-control">
+            </div>
+            <div class="col-md-2">
+                <label for="limite" class="form-label">Mostrar</label>
+                <input type="text" inputmode="numeric" th:field="*{limite}" class="form-control"
+                       th:classappend="${#fields.hasErrors('limite')} ? 'is-invalid'">
+                <div class="invalid-feedback" th:errors="*{limite}">Error</div>
+            </div>
+            <div class="col-md-3">
+                <label for="orden" class="form-label">Ordenar por</label>
+                <select th:field="*{orden}" class="form-select">
+                    <option value="fecha">Fecha</option>
+                    <option value="nombre">Nombre</option>
+                    <option value="sesiones">Sesiones</option>
+                </select>
+            </div>
+            <div class="col-md-3 d-flex align-items-center" style="padding-top: 2rem;">
+                <div class="form-check">
+                    <input type="checkbox" th:field="*{veteranos}" class="form-check-input">
+                    <label class="form-check-label" th:for="${#ids.prev('veteranos')}">
+                        Veteranos
+                    </label>
+                </div>
+            </div>
+        </div>
+    </form>
+
+    <!-- Si hay errores en el filtro, "socios" no está en el modelo -->
+    <th:block th:if="${socios != null}">
+
+        <p th:if="${#lists.isEmpty(socios)}" class="alert alert-info">
+            No hay socios con esos filtros
+        </p>
+
+        <th:block th:unless="${#lists.isEmpty(socios)}">
+            <p class="text-muted" th:text="|${#lists.size(socios)} socios encontrados|">0 socios</p>
+
+            <table class="table table-bordered table-hover bg-white align-middle">
+                <thead class="table-dark">
+                <tr>
+                    <th>Código</th>
+                    <th>Nombre</th>
+                    <th>Monitor</th>
+                    <th>Alta</th>
+                    <th>Sesiones</th>
+                    <th class="col-accion">Editar</th>
+                    <th class="col-accion">Borrar</th>
+                    <th class="col-accion">Asistir</th>
+
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="s : ${socios}">
+                    <td th:text="${s.codigo}">Código</td>
+                    <td th:text="${s.nombre}">Nombre</td>
+                    <td th:text="${s.monitorNombre}">Monitor</td>
+                    <td th:text="${#temporals.format(s.fechaAlta, 'dd/MM/yyyy')}">01/01/2000</td>
+                    <td th:text="${s.sesiones == 0} ? 'Sin sesiones': ${s.sesiones}">Sesiones</td>
+
+                    <td>
+                        <a th:href="@{/socios/editar/{codigo}(codigo=${s.codigo})}"
+                           class="btn btn-warning btn-sm" title="Editar">
+                            <i class="bi bi-pencil"></i>
+                        </a>
+                    </td>
+                    <td>
+                        <form th:action="@{/socios/borrar/{codigo}(codigo=${s.codigo})}" method="post"
+                              onsubmit="return confirm('¿Seguro que quieres borrar este socio?');">
+                            <button type="submit" class="btn btn-danger btn-sm" title="Borrar">
+                                <i class="bi bi-trash"></i>
+                            </button>
+                        </form>
+                    </td>
+                    <td>
+                        <form th:action="@{/socios/asistir/{codigo}(codigo=${s.codigo})}" method="post"
+                              onsubmit="return confirm('¿Confirmar asistencia?');">
+                            <button type="submit" class="btn btn-primary" title="Asistir">
+                                <i class="bi bi-check"></i>
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </th:block>
+    </th:block>
+</div>
+
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>
