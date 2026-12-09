@@ -75,7 +75,14 @@
                         Veteranos
                     </label>
                 </div>
+                <div class="form-check">
+                    <input type="checkbox" th:field="*{conSesiones}" class="form-check-input">
+                    <label class="form-check-label" th:for="${#ids.prev('conSesiones')}">
+                        Con sesiones
+                    </label>
+                </div>
             </div>
+
         </div>
     </form>
 
@@ -100,6 +107,7 @@
                     <th class="col-accion">Editar</th>
                     <th class="col-accion">Borrar</th>
                     <th class="col-accion">Asistir</th>
+                    <th class="col-accion">Anular</th>
 
                 </tr>
                 </thead>
@@ -109,7 +117,7 @@
                     <td th:text="${s.nombre}">Nombre</td>
                     <td th:text="${s.monitorNombre}">Monitor</td>
                     <td th:text="${#temporals.format(s.fechaAlta, 'dd/MM/yyyy')}">01/01/2000</td>
-                    <td th:text="${s.sesiones == 0} ? 'Sin sesiones': ${s.sesiones}">Sesiones</td>
+                    <td th:text="${s.sesiones == 0} ? 'Sin sesiones': (${s.sesiones == 20} ? 'Completo': ${s.sesiones})">Sesiones</td>
 
                     <td>
                         <a th:href="@{/socios/editar/{codigo}(codigo=${s.codigo})}"
@@ -130,6 +138,14 @@
                               onsubmit="return confirm('¿Confirmar asistencia?');">
                             <button type="submit" class="btn btn-primary" title="Asistir">
                                 <i class="bi bi-check"></i>
+                            </button>
+                        </form>
+                    </td>
+                    <td>
+                        <form th:action="@{/socios/anular/{codigo}(codigo=${s.codigo})}" method="post"
+                              onsubmit="return confirm('¿Anular asistencia?');">
+                            <button type="submit" class="btn btn-secondary" title="anular">
+                                <i class="bi bi-circle"></i>
                             </button>
                         </form>
                     </td>

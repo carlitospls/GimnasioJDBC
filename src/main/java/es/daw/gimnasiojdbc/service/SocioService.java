@@ -1,5 +1,6 @@
 package es.daw.gimnasiojdbc.service;
 
+import es.daw.gimnasiojdbc.exception.BonoCompletoException;
 import es.daw.gimnasiojdbc.exception.CodigoDuplicadoException;
 import es.daw.gimnasiojdbc.exception.RecursoNoEncontradoException;
 import es.daw.gimnasiojdbc.exception.SinSesionesException;
@@ -26,7 +27,7 @@ public class SocioService {
 
     /** Todos los filtros son opcionales. */
     /** Todos los filtros son opcionales: si llega null, ese filtro no se aplica. */
-    public List<Socio> buscar(Integer monitorId, Integer anioDesde, Integer anioHasta, String nombre, Integer limite, String orden, boolean veteranos) {
+    public List<Socio> buscar(Integer monitorId, Integer anioDesde, Integer anioHasta, String nombre, Integer limite, String orden, boolean veteranos, boolean conSesiones) {
 
         LocalDate fechaVeteranos = LocalDate.now().minusYears(10);
         if (limite == null) {
@@ -48,6 +49,7 @@ public class SocioService {
                 .filter(s -> anioHasta == null || s.getFechaAlta().getYear() <= anioHasta)
                 .filter(s -> nombre == null || s.getNombre().toLowerCase().contains(nombre.toLowerCase()))
                 .filter(s -> !veteranos || s.getFechaAlta().isBefore(fechaVeteranos))
+                .filter(s -> !conSesiones || s.getSesiones() >= 1)
                 .sorted(comparador).limit(limite)
                 .toList();
     }
@@ -106,6 +108,21 @@ public class SocioService {
         }
 
         socio.setSesiones(socio.getSesiones() - 1);
+
+        socioRepository.update(socio);
+
+        return socio;
+
+    }
+    public Socio anular(String codigo) {
+
+        Socio socio = buscarPorCodigo(codigo);
+
+        if (socio.getSesiones() == 20){
+            throw new BonoCompletoException(socio.getNombre(), socio.getSesiones());
+        }
+
+        socio.setSesiones(socio.getSesiones() + 1);
 
         socioRepository.update(socio);
 

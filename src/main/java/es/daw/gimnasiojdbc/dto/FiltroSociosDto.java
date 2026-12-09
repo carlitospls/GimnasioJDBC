@@ -30,4 +30,6 @@ public class FiltroSociosDto {
 
     private boolean veteranos;
 
+    private boolean conSesiones;
+
 }

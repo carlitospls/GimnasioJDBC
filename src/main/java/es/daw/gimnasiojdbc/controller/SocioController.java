@@ -3,6 +3,7 @@ package es.daw.gimnasiojdbc.controller;
 import es.daw.gimnasiojdbc.dto.MonitorDto;
 import es.daw.gimnasiojdbc.dto.FiltroSociosDto;
 import es.daw.gimnasiojdbc.dto.SocioDto;
+import es.daw.gimnasiojdbc.exception.BonoCompletoException;
 import es.daw.gimnasiojdbc.exception.CodigoDuplicadoException;
 import es.daw.gimnasiojdbc.exception.SinSesionesException;
 import es.daw.gimnasiojdbc.mapper.MonitorMapper;
@@ -52,7 +53,7 @@ public class SocioController {
 
         // Con errores no se añade "socios": la vista no muestra la tabla
         if (!result.hasErrors()) {
-            List<SocioDto> socios = socioService.buscar(filtro.getMonitorId(), desde, hasta, filtro.getNombre(), filtro.getLimite(), filtro.getOrden(), filtro.isVeteranos()).stream()
+            List<SocioDto> socios = socioService.buscar(filtro.getMonitorId(), desde, hasta, filtro.getNombre(), filtro.getLimite(), filtro.getOrden(), filtro.isVeteranos(), filtro.isConSesiones()).stream()
                     .map(socioMapper::toDto)
                     .toList();
             model.addAttribute("socios", socios);
@@ -118,8 +119,19 @@ public class SocioController {
 
         try {
             Socio socio = socioService.asistir(codigo);
-            redirectAttributes.addFlashAttribute("mensaje", "Asistencia de " + socio.getNombre() + " registrada. Le quedan " + socioService.buscarPorCodigo(codigo).getSesiones() + " sesiones");
+            redirectAttributes.addFlashAttribute("mensaje", "Asistencia de " + socio.getNombre() + " registrada. Le quedan " + socio.getSesiones() + " sesiones");
         }catch (SinSesionesException e){
+            redirectAttributes.addFlashAttribute("error",e.getMessage());
+        }
+        return "redirect:/socios";
+    }
+    @PostMapping("/anular/{codigo}")
+    public String anular(@PathVariable String codigo,
+                          RedirectAttributes redirectAttributes) {
+        try {
+            Socio socio = socioService.anular(codigo);
+            redirectAttributes.addFlashAttribute("mensaje", "Anulada una asistencia de " + socio.getNombre() + ". Ahora tiene " + socio.getSesiones() + " sesiones");
+        }catch (BonoCompletoException e){
             redirectAttributes.addFlashAttribute("error",e.getMessage());
         }
         return "redirect:/socios";
