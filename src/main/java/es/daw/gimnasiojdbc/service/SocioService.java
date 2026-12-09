@@ -97,21 +97,19 @@ public class SocioService {
         socio.setMonitor(monitor);   // ahora lleva también el nombre
     }
 
-    public void asistir(String codigo) {
+    public Socio asistir(String codigo) {
 
         Socio socio = buscarPorCodigo(codigo);
 
-        Integer sesiones = socioRepository.findByCodigo(codigo).get().getSesiones();
-
-        if (sesiones == 0){
+        if (socio.getSesiones() == 0){
             throw new SinSesionesException(socio.getNombre());
         }
 
-        sesiones = sesiones - 1;
-
-        socio.setSesiones(sesiones);
+        socio.setSesiones(socio.getSesiones() - 1);
 
         socioRepository.update(socio);
+
+        return socio;
 
     }
 }
